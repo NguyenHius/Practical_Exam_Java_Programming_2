@@ -67,7 +67,10 @@ public class PlayerDao {
     // Find by Name
     public List<String> displayAllByPlayerName(String name) {
         List<String> list = new ArrayList<>();
-        String sql = "SELECT * FROM Player WHERE PlayerName LIKE ?";
+
+        String sql = "SELECT p.*, n.NationalName " +
+                "FROM Player p JOIN National n ON p.NationalId = n.NationalId " +
+                "WHERE p.PlayerName LIKE ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -76,11 +79,19 @@ public class PlayerDao {
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                list.add(rs.getString("PlayerName"));
+                String row = rs.getInt("PlayerId") + " | "
+                        + rs.getString("PlayerName") + " | "
+                        + rs.getInt("HighScore") + " | "
+                        + rs.getInt("Level") + " | "
+                        + rs.getString("NationalName");
+
+                list.add(row);
             }
+
         } catch (Exception e) {
             e.printStackTrace();
         }
+
         return list;
     }
 
